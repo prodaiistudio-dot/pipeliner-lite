@@ -33,6 +33,27 @@ Lite includes planning and manual production tracking, including editable visual
 
 The repository workflow tests the model, builds the frontend and builds a macOS app bundle and creates a verified DMG on a GitHub-hosted Intel macOS runner with an attempted universal binary build for Apple Silicon and Intel. See Actions for actual build results.
 
+<!-- DEMO_SCREENSHOTS_START -->
+## Interface preview
+
+Screenshots from the actual Lite interface using synthetic demo projects and fictional examples. No personal projects, account information or full-edition features are shown. Captured from the renderer, not from an installed macOS window.
+
+### Episode board
+![Episode board with synthetic episodes](docs/screenshots/board.png)
+
+### Bilingual script editor
+![Script editor with fictional sample text](docs/screenshots/scripts.png)
+
+### Manual storyboard and shot inspector
+![Storyboard with example style tags](docs/screenshots/storyboard.png)
+
+### Visual style workspace
+![Style workspace with editable sample palette](docs/screenshots/style.png)
+
+### Montage planning
+![Manual edit plan](docs/screenshots/montage.png)
+<!-- DEMO_SCREENSHOTS_END -->
+
 ## Contributing
 
 Report issues with a reproducible example and no personal data. Tests cover the project templates, episode codes, narration calculations, Markdown export and backup validation.
