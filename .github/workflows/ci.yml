@@ -1,0 +1,26 @@
+name: Validate macOS preview
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: bash build-macos.sh
+      - run: codesign --verify --strict 'build/Pipeliner Lite.app'
+      - run: ditto -c -k --keepParent 'build/Pipeliner Lite.app' 'Pipeliner-Lite-macOS-preview.zip'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pipeliner-Lite-macOS-preview
+          path: Pipeliner-Lite-macOS-preview.zip
+          retention-days: 7
