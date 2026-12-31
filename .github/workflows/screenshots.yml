@@ -1,0 +1,57 @@
+name: Publish synthetic demo screenshots
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm install --no-save --no-audit --no-fund playwright@1.55.0
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: node scripts/capture-screenshots.mjs
+      - name: Add documented screenshots
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('README.md')
+          s=p.read_text()
+          start='<!-- DEMO_SCREENSHOTS_START -->'
+          end='<!-- DEMO_SCREENSHOTS_END -->'
+          section=f'''{start}
+          ## Interface preview
+
+          Screenshots from the actual Lite interface using synthetic demo projects and fictional examples. No personal projects, account information or full-edition features are shown. Captured from the renderer, not from an installed macOS window.
+
+          ### Episode board
+          ![Episode board with synthetic episodes](docs/screenshots/board.png)
+
+          ### Research and bilingual script editor
+          ![Script editor with fictional sample text](docs/screenshots/scripts.png)
+
+          ### Manual storyboard and reference library
+          ![Storyboard with example style tags](docs/screenshots/storyboard.png)
+          {end}
+          '''
+          if start in s:
+              a=s.index(start); b=s.index(end,a)+len(end); s=s[:a]+section.strip()+s[b:]
+          else:
+              s=s.replace('## Contributing',section+'\n## Contributing')
+          p.write_text(s)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add README.md docs/screenshots/board.png docs/screenshots/scripts.png docs/screenshots/storyboard.png
+          git diff --cached --quiet && exit 0
+          git commit -m 'Document Lite interface with generated synthetic demo screenshots'
+          git push origin HEAD:main
