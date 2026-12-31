@@ -26,7 +26,7 @@ Lite includes planning and manual production tracking. The full edition's native
 
 ## Continuous integration
 
-The repository workflow tests the model, builds the frontend and attempts a macOS app bundle on a GitHub-hosted macOS runner. See Actions for actual build results.
+The repository workflow tests the model, builds the frontend and attempts a macOS app bundle on a GitHub-hosted Intel macOS runner with an attempted universal binary build for Apple Silicon and Intel. See Actions for actual build results.
 
 ## Contributing
 
