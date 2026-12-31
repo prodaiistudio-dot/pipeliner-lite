@@ -29,6 +29,6 @@ const browser=await chromium.launch({headless:true});try{
  await page.getByRole('button',{name:'Сценарий',exact:true}).click();await page.getByRole('button',{name:'Параллельно',exact:true}).click();await page.getByRole('textbox',{name:'Сценарий RU'}).waitFor();await page.screenshot({path:new URL('scripts.png',output).pathname,animations:'disabled'});
  await page.getByRole('button',{name:'Раскадровка',exact:true}).click();await page.getByText('Инспектор кадра',{exact:true}).waitFor();await page.screenshot({path:new URL('storyboard.png',output).pathname,animations:'disabled'});
  await page.getByRole('button',{name:'Стиль',exact:true}).click();await page.getByRole('heading',{name:'Визуальный стиль',exact:true}).waitFor();await page.screenshot({path:new URL('style.png',output).pathname,animations:'disabled'});
- await page.getByRole('button',{name:'Монтаж',exact:true}).click();await page.getByText('Монтажная карта',{exact:true}).waitFor();await page.screenshot({path:new URL('montage.png',output).pathname,animations:'disabled'});
+ await page.getByRole('button',{name:'Монтаж',exact:true}).click();await page.locator('.timeline').waitFor();await page.screenshot({path:new URL('montage.png',output).pathname,animations:'disabled'});
  if(errors.length)throw Error(errors.join('\n'));console.log('Captured five actual Lite renderer panels with synthetic example data.');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

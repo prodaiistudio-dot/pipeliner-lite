@@ -1,6 +1,11 @@
 name: Publish synthetic demo screenshots
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/capture-screenshots.mjs
+      - .github/workflows/screenshots.yml
 permissions:
   contents: read
 jobs:
@@ -19,6 +24,11 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: node scripts/capture-screenshots.mjs
+      - uses: actions/upload-artifact@v6
+        with:
+          name: synthetic-interface-screenshots
+          path: docs/screenshots/*.png
+          if-no-files-found: error
       - name: Add documented screenshots
         shell: bash
         run: |
