@@ -1,10 +1,10 @@
 # Pipeliner Lite for macOS
 
-Local-first video production planning for independent creators. The standalone Lite edition retains the Pipeliner project workflow and board design, including projects, stages, deadlines, research notes, manual RU/EN scripts, narration estimates, manual storyboard checklists, references, and Markdown export and JSON backup/restore. Its native Swift/AppKit host displays the React interface inside its own macOS window (WKWebView), not a browser tab. It uses a separate application identifier and private data directory; it does not read or modify the full edition's data.
+Local-first video production planning for independent creators. The standalone Lite edition retains the Pipeliner project workflow and board design, including projects, stages, deadlines, a dedicated research workspace, bilingual script editor, editable project style presets and palettes, narration planning, shot inspector and manual storyboard, reference library, an edit-plan timeline, publication checklist, Markdown export and JSON backup/restore. Its native Swift/AppKit host displays the React interface inside its own macOS window (WKWebView), not a browser tab. It uses a separate application identifier and private data directory; it does not read or modify the full edition's data.
 
 ## Development status
 
-Early community preview (0.1.0). Automated model tests, frontend bundling, universal macOS compilation and signature verification passed in GitHub Actions. A runtime smoke test on a real Mac has not yet been verified. This is not a production-ready release.
+Community preview (0.2.0). This update restores the full production-stage navigation and desktop workspace structure while keeping the implementation local-first. The montage workspace is a manual edit plan; it does not play, cut, or render media. Check the Actions tab for the current build results. A runtime smoke test on a real Mac has not yet been verified. This is not a production-ready release.
 
 ## Install from a disk image
 
@@ -26,7 +26,7 @@ The local build is ad-hoc signed, not Developer ID signed/notarized. Do not dist
 
 ## Scope
 
-Lite includes planning and manual production tracking. The full edition's native video editor, automatic AI workflows, private integrations, model assets, and rendering engine are intentionally not included.
+Lite includes planning and manual production tracking, including editable visual style settings and shot durations. The full edition's native video editor, automatic AI workflows, private integrations, model assets, and rendering engine are intentionally not included.
 
 
 ## Continuous integration
@@ -35,7 +35,7 @@ The repository workflow tests the model, builds the frontend and builds a macOS 
 
 ## Contributing
 
-Report issues with a reproducible example and no personal data. Tests cover the project templates, episode codes, narration calculations and Markdown export.
+Report issues with a reproducible example and no personal data. Tests cover the project templates, episode codes, narration calculations, Markdown export and backup validation.
 
 ## License and scope
 
