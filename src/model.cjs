@@ -3,4 +3,14 @@ const id=()=>globalThis.crypto?.randomUUID?.()??(Date.now().toString(36)+Math.ra
 const project=(name,type)=>({id:id(),name:name.trim(),type:templates[type]?type:'custom',episodes:[]});
 const episode=(p,title,stage)=>({id:id(),code:`EP-${String(Math.max(0,...p.episodes.map(e=>Number(e.code.split('-').at(-1))||0))+1).padStart(2,'0')}`,title:title.trim(),stage:stage||templates[p.type].stages[0],deadline:'',topic:'',research:'',ru:'',en:'',wpm:145,shots:[],assets:[]});
 function exportMarkdown(e){return `---\ntitle: ${JSON.stringify(e.title)}\ncode: ${JSON.stringify(e.code)}\nstage: ${JSON.stringify(e.stage)}\ndeadline: ${JSON.stringify(e.deadline)}\n---\n\n# ${e.title}\n\n## Research\n\n${e.research}\n\n## Script RU\n\n${e.ru}\n\n## Script EN\n\n${e.en}\n\n## Storyboard\n\n${e.shots.map(s=>`- [${s.done?'x':' '}] ${s.tag}: ${s.text}`).join('\n')}\n\n## References / materials\n\n${e.assets.map(a=>`- ${a.name}${a.reference?' — '+a.reference:''}`).join('\n')}\n`;}
-module.exports={templates,id,count,duration,fmt,project,episode,exportMarkdown};
+function validateState(data){
+  if(!data||data.version!==1||!Array.isArray(data.projects)||data.projects.length>500)throw Error('Неверный формат резервной копии');
+  const ids=new Set();const str=(v,max=250000)=>typeof v==='string'&&v.length<=max;const checkId=v=>{if(!str(v,120)||!v||ids.has(v))throw Error('Неверный или повторный идентификатор');ids.add(v)};
+  for(const p of data.projects){checkId(p.id);if(!str(p.name,250)||!p.name.trim()||!Object.hasOwn(templates,p.type)||!Array.isArray(p.episodes)||p.episodes.length>2000)throw Error('Некорректный проект');
+    for(const e of p.episodes){checkId(e.id);if(!str(e.code,30)||!str(e.title,500)||!templates[p.type].stages.includes(e.stage)||!str(e.deadline,10)||!str(e.topic)||!str(e.research)||!str(e.ru)||!str(e.en)||!(typeof e.wpm==='number'||str(e.wpm,10))||!Array.isArray(e.shots)||!Array.isArray(e.assets)||e.shots.length>10000||e.assets.length>10000)throw Error('Некорректный эпизод');
+      for(const s of e.shots){checkId(s.id);if(!str(s.tag,30)||!str(s.text)||typeof s.done!=='boolean')throw Error('Некорректный шот')}
+      for(const a of e.assets){checkId(a.id);if(!str(a.name,1000)||!str(a.reference,10000))throw Error('Некорректный материал')}
+    }
+  }return {version:1,projects:data.projects,selected:data.projects.some(p=>p.id===data.selected)?data.selected:data.projects[0]?.id||''};
+}
+module.exports={templates,id,count,duration,fmt,project,episode,exportMarkdown,validateState};

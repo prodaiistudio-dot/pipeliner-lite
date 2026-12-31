@@ -1,6 +1,6 @@
 # Pipeliner Lite for macOS
 
-Local-first video production planning for independent creators. The standalone Lite edition retains the Pipeliner project workflow and board design, including projects, stages, deadlines, research notes, manual RU/EN scripts, narration estimates, manual storyboard checklists, references, and Markdown/JSON export. Its native Swift/AppKit host displays the React interface inside its own macOS window (WKWebView), not a browser tab. It uses a separate application identifier and private data directory; it does not read or modify the full edition's data.
+Local-first video production planning for independent creators. The standalone Lite edition retains the Pipeliner project workflow and board design, including projects, stages, deadlines, research notes, manual RU/EN scripts, narration estimates, manual storyboard checklists, references, and Markdown export and JSON backup/restore. Its native Swift/AppKit host displays the React interface inside its own macOS window (WKWebView), not a browser tab. It uses a separate application identifier and private data directory; it does not read or modify the full edition's data.
 
 ## Development status
 
@@ -17,7 +17,7 @@ bash build-macos.sh
 open 'build/Pipeliner Lite.app'
 ```
 
-The local build is ad-hoc signed, not Developer ID signed/notarized. Do not distribute unsigned downloads as trusted installers. No AI credentials, cloud accounts, or network access are required. Data is saved in `~/Library/Application Support/studio.prodai.pipeliner.lite/board.json`. Export a backup periodically.
+The local build is ad-hoc signed, not Developer ID signed/notarized. Do not distribute unsigned downloads as trusted installers. No AI credentials, cloud accounts, or network access are required. Data is saved in `~/Library/Application Support/studio.prodai.pipeliner.lite/board.json`. Export a backup periodically. Use Restore backup from the sidebar to recover a saved JSON board; the app asks before replacing current projects.
 
 ## Scope
 
@@ -35,4 +35,3 @@ Report issues with a reproducible example and no personal data. Tests cover the 
 ## License and scope
 
 Copyright © 2026 Valentyn (prodaiistudio-dot). The Lite source code is licensed under GNU GPL v3.0. The separate full Pipeliner product and its private code, tools, AI workflows and assets are not included or licensed here.
-

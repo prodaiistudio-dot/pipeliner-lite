@@ -26,6 +26,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         case "save":
             guard let obj=body["data"] as? [String:Any],obj["version"] as? Int == 1,obj["projects"] is [[String:Any]] else{return}
             do { let data=try JSONSerialization.data(withJSONObject:obj,options:[.prettyPrinted,.sortedKeys]);if data.count>30_000_000{throw CocoaError(.fileWriteOutOfSpace)};try fm.createDirectory(at:dataFile.deletingLastPathComponent(),withIntermediateDirectories:true);try data.write(to:dataFile,options:.atomic) } catch { call("liteNotice","Ошибка сохранения. Сделайте резервную копию.") }
+        case "import":
+            let panel=NSOpenPanel();panel.canChooseDirectories=false;panel.canChooseFiles=true;panel.allowsMultipleSelection=false
+            panel.beginSheetModal(for:window){ response in
+                guard response == .OK, let url=panel.url else{return}
+                do { let size=(try url.resourceValues(forKeys:[.fileSizeKey])).fileSize ?? 0;guard size<30_000_000 else{throw CocoaError(.fileReadUnknown)};let raw=try Data(contentsOf:url);let obj=try JSONSerialization.jsonObject(with:raw);self.call("importLiteState",obj) } catch { self.call("liteNotice","Не удалось прочитать резервную копию.") }
+            }
         case "export":
             guard let name=body["name"] as? String,let content=body["text"] as? String,content.utf8.count<35_000_000 else{return}
             let panel=NSSavePanel();panel.nameFieldStringValue=URL(fileURLWithPath:name).lastPathComponent;panel.beginSheetModal(for:window){response in guard response == .OK,let url=panel.url else{return};do {try content.write(to:url,atomically:true,encoding:.utf8);self.call("liteNotice","Файл сохранён") }catch{self.call("liteNotice","Ошибка экспорта")}}
