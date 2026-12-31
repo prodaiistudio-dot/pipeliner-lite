@@ -4,6 +4,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_preview:
+        description: 'Publish verified DMG as a GitHub preview release'
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -32,9 +38,39 @@ jobs:
       - run: bash build-macos.sh
       - run: lipo 'build/Pipeliner Lite.app/Contents/MacOS/PipelinerLite' -verify_arch arm64 x86_64
       - run: codesign --verify --strict 'build/Pipeliner Lite.app'
-      - run: ditto -c -k --keepParent 'build/Pipeliner Lite.app' 'Pipeliner-Lite-macOS-preview.zip'
+      - run: bash package-dmg.sh
       - uses: actions/upload-artifact@v6
         with:
-          name: Pipeliner-Lite-macOS-preview
-          path: Pipeliner-Lite-macOS-preview.zip
-          retention-days: 7
+          name: Pipeliner-Lite-macOS-installer
+          path: |
+            Pipeliner-Lite-*-macOS.dmg
+            Pipeliner-Lite-*-macOS.dmg.sha256
+          if-no-files-found: error
+          retention-days: 30
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_preview && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: Pipeliner-Lite-macOS-installer
+      - name: Publish preview release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          dmgs=(Pipeliner-Lite-*-macOS.dmg)
+          test "${#dmgs[@]}" -eq 1
+          dmg="${dmgs[0]}"
+          version="${dmg#Pipeliner-Lite-}"
+          version="${version%-macOS.dmg}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          sha256sum -c "$dmg.sha256"
+          gh release create "v$version" "$dmg" "$dmg.sha256" --target "$COMMIT_SHA" --title "Pipeliner Lite $version — macOS Preview" --prerelease --notes 'Universal macOS 14+ installer (Intel and Apple Silicon). Open the DMG and drag Pipeliner Lite.app into Applications. This community preview is ad-hoc signed, not notarized. The separate full Pipeliner product is not included.'
